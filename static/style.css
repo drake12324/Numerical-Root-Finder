@@ -151,3 +151,48 @@ button:focus-visible,input:focus-visible,select:focus-visible,a:focus-visible{ou
   body.print-deck .canva-demo-controls {display:none!important}
   body.print-deck .slide.canva-slide:last-child {break-after:auto;page-break-after:auto}
 }
+
+/* Optional dark Academic Forest theme — calculator and presentation chrome. */
+.header-actions{display:flex;align-items:center;gap:14px;flex-shrink:0}
+.topbar .theme-toggle{display:inline-flex;align-items:center;gap:6px;padding:7px 10px;background:#365951;color:#f0f3f1;border:1px solid #668478;white-space:nowrap;font-size:12px}
+.topbar .theme-toggle:hover:not(:disabled){background:#476d60;color:white}
+#themeIcon{font-size:17px;line-height:1}
+@media(max-width:480px){.header-actions{gap:6px}.topbar .theme-toggle{padding:6px 8px}.topbar nav{order:3;width:100%}.topbar nav .navbtn{flex:1}}
+@media screen {
+html[data-theme="dark"]{color-scheme:dark;--paper:#101e1e;--white:#172a29;--ink:#edf5f0;--text:#dcebe3;--muted:#a8c0b7;--line:#38534e;--blue:#78c9e0;--green:#8be1ad;--red:#ffaaaa;--forest:#25654f;--sage:#263e37;--control-line:#55736a;--shadow:0 1px 3px #0003;background:var(--paper);color:var(--text)}
+html[data-theme="dark"] .topbar{background:#142f32;border-bottom-color:#38534e}
+html[data-theme="dark"] .topbar .navbtn.active,html[data-theme="dark"] .topbar .navbtn:hover{color:#142f32}
+html[data-theme="dark"] .topbar .theme-toggle{background:#294842;color:#f0f3f1}
+html[data-theme="dark"] button{background:#203632;color:var(--ink);border-color:var(--control-line)}
+html[data-theme="dark"] button:hover:not(:disabled){background:#304b42;color:var(--ink)}
+html[data-theme="dark"] .primary{background:#25654f;color:#fff;border-color:#4c9275}
+html[data-theme="dark"] .primary:hover:not(:disabled){background:#34795f;color:white;border-color:#73b99a}
+html[data-theme="dark"] button:focus-visible,html[data-theme="dark"] input:focus-visible,html[data-theme="dark"] select:focus-visible,html[data-theme="dark"] a:focus-visible{outline-color:#91d9bb}
+html[data-theme="dark"] #calculator .controls,html[data-theme="dark"] #calculator .graph-section,html[data-theme="dark"] .history,html[data-theme="dark"] .outline,html[data-theme="dark"] #notesPanel{background:var(--white)}
+html[data-theme="dark"] #calculator .eyebrow{color:#8fd1b5}
+html[data-theme="dark"] #calculator input,html[data-theme="dark"] #calculator select{background:#102321;color:var(--ink);border-color:var(--control-line)}
+html[data-theme="dark"] #calculator input:read-only,html[data-theme="dark"] #calculator select:disabled{background:#263b35;color:#b8d0c3}
+html[data-theme="dark"] #calculator .formula{background:#263e37;color:#b8ead0;border-color:var(--line)}
+html[data-theme="dark"] #calculator .graph-section > .result{background:#203a31;border-color:#426b58}
+html[data-theme="dark"] #calculator .result-summary dl{border-color:var(--line)}
+html[data-theme="dark"] #calculator .status{background:#324b43;color:#d4e9dd}
+html[data-theme="dark"] #calculator .status.good{background:#214b35;color:#a2edbd}
+html[data-theme="dark"] #calculator .status.bad{background:#572d31;color:#ffc2c2}
+html[data-theme="dark"] #calculator .graph-tools button,html[data-theme="dark"] #calculator #exportCsv{background:#203632;color:var(--ink)}
+html[data-theme="dark"] #calculator .graph-tools button:hover,html[data-theme="dark"] #calculator #exportCsv:hover:not(:disabled){background:#304b42}
+html[data-theme="dark"] #calculator .history th{background:#29413a;color:#e5f1eb}
+html[data-theme="dark"] #calculator .history td{border-color:var(--line)}
+html[data-theme="dark"] #calculator .history tbody tr:nth-child(even){background:#1e332f}
+html[data-theme="dark"] #calculator .history tbody tr:last-child:not(:has(.empty)){background:#29453a}
+html[data-theme="dark"] #calculator .history-divider{background:#263e37;border-color:#38534e;color:#b4d2c3}
+html[data-theme="dark"] #calculator .history-divider:hover,html[data-theme="dark"] #calculator .history-divider:focus-visible,html[data-theme="dark"] #calculator .history-divider.dragging{background:#36554a;color:var(--ink)}
+html[data-theme="dark"] .demo-banner,html[data-theme="dark"] .canva-demo-controls{background:#263e37;border-color:var(--line)}
+html[data-theme="dark"] .canva-demo-controls span{color:var(--ink)}
+html[data-theme="dark"] .canva-demo-controls button{background:#25654f;border-color:#4c9275;color:#fff}
+html[data-theme="dark"] .canva-demo-controls button:hover{background:#34795f}
+html[data-theme="dark"] .outline .outline-item{background:transparent;color:var(--muted)}
+html[data-theme="dark"] .outline .outline-item:hover{background:#263e37;color:var(--ink)}
+html[data-theme="dark"] .outline .outline-item.active{background:#304b42;color:var(--ink);border-left-color:#78c9e0}
+html[data-theme="dark"] .present-main:fullscreen,html[data-theme="dark"] .present-main:fullscreen::backdrop{background:var(--paper)}
+html[data-theme="dark"] .graph-section:fullscreen,html[data-theme="dark"] .graph-section:fullscreen::backdrop{background:var(--white)}
+}

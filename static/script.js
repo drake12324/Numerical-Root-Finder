@@ -24,7 +24,7 @@ function evalPoly(c,x){return c.reduce((a,b)=>a*x+b,0)} // graph sampling only; 
 function sample(c,range){const x=[],y=[];for(let i=0;i<=1000;i++){const t=range[0]+(range[1]-range[0])*i/1000;x.push(t);const v=evalPoly(c,t);y.push(Number.isFinite(v)?v:null)}return {x,y}}
 function viewFor(d){if(!d)return [-5,5];const s=d.settings||{};let lo,hi;if(Number.isFinite(s.lower)&&Number.isFinite(s.upper)){lo=s.lower;hi=s.upper;const pad=(hi-lo)*.2;lo-=pad;hi+=pad}else{const g=Number.isFinite(s.guess)?s.guess:0,r=d.success&&Number.isFinite(d.root)?d.root:g;lo=Math.min(g,r);hi=Math.max(g,r);const pad=Math.max(1,(hi-lo)*.3);lo-=pad;hi+=pad}return Number.isFinite(lo)&&Number.isFinite(hi)&&lo<hi?[lo,hi]:[-5,5]}
 const plotConfig={responsive:true,scrollZoom:true,displaylogo:false,modeBarButtonsToRemove:['select2d','lasso2d','autoScale2d'],doubleClick:'reset'};
-function drawGraph(d){if(!window.Plotly)return;plotted=d;initialView=viewFor(d);$('graphTitle').textContent=d?equation(d.coefficients):'Polynomial graph';let traces=[],shapes=[];if(d){let c=d.coefficients,s=d.settings||{};traces.push({...sample(c,initialView),type:'scatter',mode:'lines',name:'f(x)',line:{color:'#287f9c',width:3},hovertemplate:'x = %{x:.7g}<br>f(x) = %{y:.7g}<extra></extra>'});for(const [key,color,name] of [['lower','#b77928','Lower bound'],['upper','#795ca3','Upper bound'],['guess','#b77928','Initial guess']]){if(Number.isFinite(s[key])){shapes.push({type:'line',xref:'x',yref:'paper',x0:s[key],x1:s[key],y0:0,y1:1,line:{color,width:1.5,dash:'dash'}});traces.push({x:[null],y:[null],mode:'lines',name,line:{color,dash:'dash'},hoverinfo:'skip'})}}if(d.success&&Number.isFinite(d.root)){const y=evalPoly(c,d.root);if(Number.isFinite(y))traces.push({x:[d.root],y:[y],mode:'markers',name:'Root ≈ '+fmt(d.root),marker:{color:'#24854e',size:11,line:{color:'white',width:1}},hovertemplate:'x = %{x:.10g}<br>f(x) = %{y:.8g}<extra>Accepted root</extra>'})}}let layout={margin:{l:62,r:25,t:25,b:57},paper_bgcolor:'#fff',plot_bgcolor:'#fff',dragmode:'pan',hovermode:'closest',showlegend:true,legend:{orientation:'h',y:-.16,x:0,font:{size:11}},xaxis:{title:'x',range:initialView,showgrid:true,gridcolor:'#dfe8e2',zeroline:true,zerolinecolor:'#60776e',zerolinewidth:1.2},yaxis:{title:'f(x)',showgrid:true,gridcolor:'#dfe8e2',zeroline:true,zerolinecolor:'#60776e',zerolinewidth:1.2,autorange:true},shapes,font:{family:'DM Sans, Segoe UI, Arial, sans-serif',size:13,color:'#40594e'},uirevision:String(requestId)};Plotly.react($('graph'),traces,layout,plotConfig).then(()=>{if(!graphReady){$('graph').on('plotly_relayout',onRelayout);graphReady=true}}).catch(e=>console.error('Plot:',e))}
+function drawGraph(d){if(!window.Plotly)return;const t=graphTheme();plotted=d;initialView=viewFor(d);$('graphTitle').textContent=d?equation(d.coefficients):'Polynomial graph';let traces=[],shapes=[];if(d){let c=d.coefficients,s=d.settings||{};traces.push({...sample(c,initialView),type:'scatter',mode:'lines',name:'f(x)',line:{color:t.curve,width:3},hovertemplate:'x = %{x:.7g}<br>f(x) = %{y:.7g}<extra></extra>'});for(const [key,color,name] of [['lower',t.lower,'Lower bound'],['upper',t.upper,'Upper bound'],['guess',t.lower,'Initial guess']]){if(Number.isFinite(s[key])){shapes.push({type:'line',xref:'x',yref:'paper',x0:s[key],x1:s[key],y0:0,y1:1,line:{color,width:1.5,dash:'dash'}});traces.push({x:[null],y:[null],mode:'lines',name,line:{color,dash:'dash'},hoverinfo:'skip'})}}if(d.success&&Number.isFinite(d.root)){const y=evalPoly(c,d.root);if(Number.isFinite(y))traces.push({x:[d.root],y:[y],mode:'markers',name:'Root ≈ '+fmt(d.root),marker:{color:t.root,size:11,line:{color:t.background,width:1}},hovertemplate:'x = %{x:.10g}<br>f(x) = %{y:.8g}<extra>Accepted root</extra>'})}}let layout={margin:{l:62,r:25,t:25,b:57},paper_bgcolor:t.background,plot_bgcolor:t.background,dragmode:'pan',hovermode:'closest',showlegend:true,legend:{orientation:'h',y:-.16,x:0,font:{size:11}},xaxis:{title:'x',range:initialView,showgrid:true,gridcolor:t.grid,zeroline:true,zerolinecolor:t.zero,zerolinewidth:1.2},yaxis:{title:'f(x)',showgrid:true,gridcolor:t.grid,zeroline:true,zerolinecolor:t.zero,zerolinewidth:1.2,autorange:true},shapes,font:{family:'DM Sans, Segoe UI, Arial, sans-serif',size:13,color:t.text},uirevision:String(requestId)};Plotly.react($('graph'),traces,layout,plotConfig).then(()=>{if(!graphReady){$('graph').on('plotly_relayout',onRelayout);graphReady=true}}).catch(e=>console.error('Plot:',e))}
 function onRelayout(event){if(resampling||!plotted)return;const range=event['xaxis.range']||((event['xaxis.range[0]']!==undefined&&event['xaxis.range[1]']!==undefined)?[event['xaxis.range[0]'],event['xaxis.range[1]']]:null);if(!range||!range.every(Number.isFinite)||range[0]>=range[1])return;const s=sample(plotted.coefficients,range);resampling=true;Plotly.restyle($('graph'),{x:[s.x],y:[s.y]},[0]).finally(()=>{resampling=false})}
 function resetGraph(){if(!plotted){drawGraph(null);return}drawGraph(plotted);Plotly.relayout($('graph'),{'xaxis.range':initialView,'yaxis.autorange':true})}
 function zoom(factor){if(!graphReady)return;const layout=$('graph')._fullLayout;if(!layout)return;const range=axis=>{let [a,b]=axis.range,m=(a+b)/2,h=(b-a)*factor/2;return [m-h,m+h]};Plotly.relayout($('graph'),{'xaxis.range':range(layout.xaxis),'yaxis.range':range(layout.yaxis)})}
@@ -237,3 +237,40 @@ $('solveForm').addEventListener('submit',e=>{e.preventDefault();solveNow()});$('
   });
   desktop.addEventListener('change',reset);
 })();
+
+
+// Theme changes are presentation-only and never reset inputs or results.
+function graphTheme(){
+  return document.documentElement.dataset.theme==='dark'
+    ? {background:'#172a29',grid:'#38534e',zero:'#91afa2',text:'#c9e0d5',curve:'#78c9e0',lower:'#f0b86e',upper:'#c9afff',root:'#8be1ad'}
+    : {background:'#fff',grid:'#dfe8e2',zero:'#60776e',text:'#40594e',curve:'#287f9c',lower:'#b77928',upper:'#795ca3',root:'#24854e'};
+}
+function refreshGraphTheme(){
+  if(!graphReady||!window.Plotly)return;
+  const g=$('graph'),t=graphTheme();
+  const layout={paper_bgcolor:t.background,plot_bgcolor:t.background,'font.color':t.text,'xaxis.gridcolor':t.grid,'yaxis.gridcolor':t.grid,'xaxis.zerolinecolor':t.zero,'yaxis.zerolinecolor':t.zero};
+  const shapes=g.layout?.shapes||[];
+  // Shapes and their legend samples share the same bound colors.
+  let bound=0;const settings=plotted?.settings||{};
+  for(const key of ['lower','upper','guess']){
+    if(Number.isFinite(settings[key])&&bound<shapes.length){layout[`shapes[${bound}].line.color`]=key==='upper'?t.upper:t.lower;bound++;}
+  }
+  Plotly.relayout(g,layout).catch(e=>console.error('Theme layout:',e));
+  (g.data||[]).forEach((trace,i)=>{
+    const name=trace.name||'';
+    if(trace.mode==='markers')Plotly.restyle(g,{'marker.color':t.root,'marker.line.color':t.background},[i]).catch(()=>{});
+    else if(trace.mode==='lines')Plotly.restyle(g,{'line.color':name==='f(x)'?t.curve:name==='Upper bound'?t.upper:t.lower},[i]).catch(()=>{});
+  });
+}
+function setTheme(dark,remember=true){
+  document.documentElement.dataset.theme=dark?'dark':'light';
+  const button=$('themeToggle');
+  button.setAttribute('aria-pressed',String(dark));
+  button.setAttribute('aria-label','Dark mode');
+  $('themeIcon').textContent=dark?'☀':'☾';
+  button.lastElementChild.textContent=dark?'Light mode':'Dark mode';
+  if(remember){try{localStorage.setItem('nrf-theme',dark?'dark':'light')}catch{}}
+  refreshGraphTheme();
+}
+setTheme(document.documentElement.dataset.theme==='dark',false);
+$('themeToggle').addEventListener('click',()=>setTheme(document.documentElement.dataset.theme!=='dark'));
