@@ -111,7 +111,7 @@ const slides = [
   {
     "sec": 1,
     "title": "System Testing and Reliability",
-    "who": "Akima",
+    "who": "Aaron",
     "time": "1:30",
     "notes": "Discuss the 16 manual numerical and error-handling scenarios shown on the slide. The 19 automated backend tests are separate and overlap; do not add counts. Independent PC testing remains to be verified.",
     "image": "/static/slides/slide-09.png"
